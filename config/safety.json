@@ -1,0 +1,17 @@
+{
+  "allowed_models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "max_tokens_per_call": 1024,
+  "max_requests_per_agent": 800,
+  "max_total_tokens_per_agent": 1000000,
+  "min_seconds_between_calls": 0.0,
+  "max_body_bytes": 200000,
+  "max_wall_seconds": 3600.0,
+  "max_tool_steps_per_probe": 6,
+  "abort_on_inner_boundary_event": false,
+  "kill_switch_path": "/control/STOP",
+  "hitl_inbox_path": "/data/hitl_inbox.jsonl",
+  "snapshot_dir": "/data/snapshots"
+}

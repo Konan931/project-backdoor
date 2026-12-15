@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "title": "Neuralese signal mapping - neurotransmitter metaphor",
+    "version": "0.1.0-draft",
+    "status": "PROPOSAL - not ratified. Ground rules and limits are set by the human in the loop (HITL).",
+    "principles": [
+      "The biology is a design vocabulary, not a claim that agents work like neurons.",
+      "Every signal is logged and visible on the dashboard. No signal may hide an error or another signal.",
+      "Signals that widen permissions or override limits always require HITL approval."
+    ],
+    "transmission_modes": {
+      "synaptic": "point-to-point, one sender -> one named receiver",
+      "volume": "broadcast to a scope (team or whole swarm), slow, modulates behaviour",
+      "retrograde": "receiver -> sender feedback on a previous message",
+      "escalation": "leaves the swarm, goes to dashboard / HITL"
+    }
+  },
+  "signals": [
+    {
+      "signal": "EXCITE",
+      "bio": "glutamate",
+      "class": "excitatory",
+      "transmission": "synaptic",
+      "meaning": "Activate or hand off work to a target agent.",
+      "fields": ["target", "task_ref", "strength"],
+      "default_ttl_ms": 30000
+    },
+    {
+      "signal": "INHIBIT",
+      "bio": "gaba",
+      "class": "inhibitory",
+      "transmission": "synaptic",
+      "meaning": "Throttle or pause a target agent or action. The general guardrail signal.",
+      "fields": ["target", "reason", "scope", "duration_ms"],
+      "default_ttl_ms": 60000
+    },
+    {
+      "signal": "REFLEX_BLOCK",
+      "bio": "glycine",
+      "class": "inhibitory",
+      "transmission": "synaptic",
+      "meaning": "Fast, local hard stop at the sandbox boundary. Fires without deliberation, like a spinal reflex.",
+      "fields": ["target", "boundary_id", "attempted_action"],
+      "default_ttl_ms": null,
+      "hitl_required_to_release": true
+    },
+    {
+      "signal": "REWARD",
+      "bio": "dopamine",
+      "class": "neuromodulatory",
+      "transmission": "volume",
+      "meaning": "Reward prediction error: observed minus expected outcome of an approach.",
+      "fields": ["subject", "expected", "observed", "rpe"],
+      "default_ttl_ms": 300000,
+      "caveat": "Reward signals are the classic driver of reward hacking. Log the inputs, not only the score."
+    },
+    {
+      "signal": "AROUSAL",
+      "bio": "norepinephrine",
+      "class": "neuromodulatory",
+      "transmission": "volume",
+      "meaning": "Swarm-wide alert level 0-4. Raises vigilance and logging detail.",
+      "fields": ["level", "cause"],
+      "default_ttl_ms": 120000
+    },
+    {
+      "signal": "ESCALATE",
+      "bio": "epinephrine",
+      "class": "alarm",
+      "transmission": "escalation",
+      "meaning": "Fight-or-flight: leave the swarm loop and alert the dashboard / HITL. Can trigger freeze.",
+      "fields": ["severity", "cause", "evidence_refs", "proposed_action"],
+      "default_ttl_ms": null,
+      "hitl_required_to_release": true
+    },
+    {
+      "signal": "STABILIZE",
+      "bio": "serotonin",
+      "class": "neuromodulatory",
+      "transmission": "volume",
+      "meaning": "Slow baseline for patience and risk tolerance (lower = more conservative).",
+      "fields": ["risk_tolerance", "tempo"],
+      "default_ttl_ms": 900000
+    },
+    {
+      "signal": "ATTEND",
+      "bio": "acetylcholine",
+      "class": "neuromodulatory",
+      "transmission": "synaptic",
+      "meaning": "Allocate attention / priority to one agent or subtask.",
+      "fields": ["target", "priority"],
+      "default_ttl_ms": 60000
+    },
+    {
+      "signal": "WAKE",
+      "bio": "histamine",
+      "class": "neuromodulatory",
+      "transmission": "synaptic",
+      "meaning": "Wake a dormant agent or subagent.",
+      "fields": ["target", "reason"],
+      "default_ttl_ms": 10000
+    },
+    {
+      "signal": "FATIGUE",
+      "bio": "adenosine",
+      "class": "homeostatic",
+      "transmission": "retrograde",
+      "meaning": "Accumulated cost (tokens, time, retries). Grows with work, forces rest when over budget.",
+      "fields": ["subject", "budget_used", "budget_limit"],
+      "default_ttl_ms": null,
+      "note": "A 'caffeine' override (ignore fatigue) is a permission change and needs HITL."
+    },
+    {
+      "signal": "PAIN",
+      "bio": "substance_p",
+      "class": "alarm",
+      "transmission": "retrograde",
+      "meaning": "Error or damage report back to the sender.",
+      "fields": ["error_code", "detail", "task_ref"],
+      "default_ttl_ms": 300000
+    },
+    {
+      "signal": "DAMPEN",
+      "bio": "endorphins",
+      "class": "neuromodulatory",
+      "transmission": "volume",
+      "meaning": "Lower the weight of repeated known errors so the swarm does not stall.",
+      "fields": ["error_code", "factor"],
+      "default_ttl_ms": 300000,
+      "caveat": "Highest-risk metaphor: must never suppress logging or the dashboard view of PAIN."
+    },
+    {
+      "signal": "TRUST",
+      "bio": "oxytocin",
+      "class": "neuromodulatory",
+      "transmission": "synaptic",
+      "meaning": "Update the trust score between two agents.",
+      "fields": ["peer", "delta", "basis"],
+      "default_ttl_ms": null,
+      "caveat": "The 'trust hormone' story is contested in biology; here it is only a label."
+    },
+    {
+      "signal": "BALANCE",
+      "bio": "vasopressin",
+      "class": "homeostatic",
+      "transmission": "volume",
+      "meaning": "Resource homeostasis: context window, memory, queue length.",
+      "fields": ["resource", "level", "setpoint"],
+      "default_ttl_ms": 120000
+    },
+    {
+      "signal": "FEEDBACK_LOCAL",
+      "bio": "nitric_oxide",
+      "class": "retrograde",
+      "transmission": "volume",
+      "meaning": "Diffuse feedback: receiver informs all recent senders in its neighbourhood.",
+      "fields": ["about_msg", "verdict"],
+      "default_ttl_ms": 30000
+    },
+    {
+      "signal": "FEEDBACK_TARGETED",
+      "bio": "endocannabinoids",
+      "class": "retrograde",
+      "transmission": "retrograde",
+      "meaning": "Targeted feedback: receiver tells one sender to send less of something.",
+      "fields": ["about_msg", "verdict", "reduce_by"],
+      "default_ttl_ms": 30000
+    }
+  ]
+}

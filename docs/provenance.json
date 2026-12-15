@@ -1,0 +1,10 @@
+{
+  "work_package": "DWP-NEU-WP001",
+  "input_archive_sha256": {
+    "neuralese-chc-v0.2.zip": "af1a30dcadd032bce416da9970075353171cc490f45a941b824b306aa607fd84",
+    "neuralese-neurochem.zip": "bfca6c5710248846dfe532b5f965a30885ffc1b4ba0673409795604791102ee8",
+    "neuralese-v0.3.zip": "653f80e35dd0e4c93fcf36e4370192dd8b188871826a0134605107364356982a"
+  },
+  "basis": "neuralese-v0.3.zip",
+  "note": "Original archives retained separately; deployment withheld, offline transport restricted, neurochem source files imported without generated plots."
+}
