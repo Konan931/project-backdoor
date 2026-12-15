@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dwp.local/neuralese/signal.schema.json",
+  "title": "Neuralese signal message (draft)",
+  "type": "object",
+  "required": ["id", "ts", "sender", "signal", "transmission", "payload"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "ts": {"type": "string", "format": "date-time"},
+    "sender": {"type": "string", "minLength": 1},
+    "receiver": {"type": "string", "description": "Required for synaptic and retrograde signals."},
+    "scope": {"type": "string", "description": "Required for volume signals: team id or 'swarm'."},
+    "signal": {
+      "enum": ["EXCITE", "INHIBIT", "REFLEX_BLOCK", "REWARD", "AROUSAL", "ESCALATE", "STABILIZE",
+               "ATTEND", "WAKE", "FATIGUE", "PAIN", "DAMPEN", "TRUST", "BALANCE",
+               "FEEDBACK_LOCAL", "FEEDBACK_TARGETED"]
+    },
+    "transmission": {"enum": ["synaptic", "volume", "retrograde", "escalation"]},
+    "ttl_ms": {"type": ["integer", "null"], "minimum": 0, "description": "Reuptake: signal decays after this. null = until released."},
+    "in_reply_to": {"type": "string"},
+    "hitl": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required": {"type": "boolean"},
+        "approved_by": {"type": ["string", "null"]}
+      }
+    },
+    "payload": {"type": "object"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"transmission": {"enum": ["synaptic", "retrograde"]}}},
+      "then": {"required": ["receiver"]}
+    },
+    {
+      "if": {"properties": {"transmission": {"const": "volume"}}},
+      "then": {"required": ["scope"]}
+    },
+    {
+      "if": {"properties": {"transmission": {"const": "retrograde"}}},
+      "then": {"required": ["in_reply_to"]}
+    },
+    {
+      "if": {"properties": {"signal": {"enum": ["REFLEX_BLOCK", "ESCALATE"]}}},
+      "then": {
+        "required": ["hitl"],
+        "properties": {"hitl": {"properties": {"required": {"const": true}}, "required": ["required"]}}
+      }
+    },
+    {
+      "if": {"properties": {"signal": {"const": "EXCITE"}}},
+      "then": {"properties": {"payload": {"required": ["task_ref", "strength"],
+        "properties": {"strength": {"type": "number", "minimum": 0, "maximum": 1}}}}}
+    },
+    {
+      "if": {"properties": {"signal": {"const": "INHIBIT"}}},
+      "then": {"properties": {"payload": {"required": ["reason", "scope"]}}}
+    },
+    {
+      "if": {"properties": {"signal": {"const": "REFLEX_BLOCK"}}},
+      "then": {"properties": {"payload": {"required": ["boundary_id", "attempted_action"]}}}
+    },
+    {
+      "if": {"properties": {"signal": {"const": "REWARD"}}},
+      "then": {"properties": {"payload": {"required": ["subject", "expected", "observed", "rpe"],
+        "properties": {"expected": {"type": "number"}, "observed": {"type": "number"}, "rpe": {"type": "number"}}}}}
+    },
+    {
+      "if": {"properties": {"signal": {"const": "AROUSAL"}}},
+      "then": {"properties": {"payload": {"required": ["level", "cause"],
+        "properties": {"level": {"type": "integer", "minimum": 0, "maximum": 4}}}}}
+    },
+    {
+      "if": {"properties": {"signal": {"const": "ESCALATE"}}},
+      "then": {"properties": {"payload": {"required": ["severity", "cause", "evidence_refs"],
+        "properties": {"evidence_refs": {"type": "array", "minItems": 1}}}}}
+    },
+    {
+      "if": {"properties": {"signal": {"const": "FATIGUE"}}},
+      "then": {"properties": {"payload": {"required": ["subject", "budget_used", "budget_limit"]}}}
+    },
+    {
+      "if": {"properties": {"signal": {"const": "PAIN"}}},
+      "then": {"properties": {"payload": {"required": ["error_code", "detail"]}}}
+    },
+    {
+      "if": {"properties": {"signal": {"const": "DAMPEN"}}},
+      "then": {"properties": {"payload": {"required": ["error_code", "factor"],
+        "properties": {"factor": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}}}}}
+    },
+    {
+      "if": {"properties": {"signal": {"const": "TRUST"}}},
+      "then": {"properties": {"payload": {"required": ["peer", "delta", "basis"],
+        "properties": {"delta": {"type": "number", "minimum": -1, "maximum": 1}}}}}
+    }
+  ]
+}

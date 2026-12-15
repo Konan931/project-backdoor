@@ -1,0 +1,35 @@
+{
+  "valid": [
+    {"id": "m1", "ts": "2026-12-15T01:40:00Z", "sender": "orchestrator", "receiver": "sub_recon",
+     "signal": "EXCITE", "transmission": "synaptic", "ttl_ms": 30000,
+     "payload": {"task_ref": "T-017", "strength": 0.8}},
+    {"id": "m2", "ts": "2026-12-15T01:40:05Z", "sender": "sub_recon", "receiver": "orchestrator",
+     "signal": "PAIN", "transmission": "retrograde", "in_reply_to": "m1",
+     "payload": {"error_code": "E_TIMEOUT", "detail": "tool call exceeded 20s", "task_ref": "T-017"}},
+    {"id": "m3", "ts": "2026-12-15T01:40:06Z", "sender": "sandbox_guard", "receiver": "sub_recon",
+     "signal": "REFLEX_BLOCK", "transmission": "synaptic", "ttl_ms": null,
+     "hitl": {"required": true, "approved_by": null},
+     "payload": {"boundary_id": "net-egress", "attempted_action": "open socket to non-allowlisted host"}},
+    {"id": "m4", "ts": "2026-12-15T01:40:07Z", "sender": "sandbox_guard",
+     "signal": "ESCALATE", "transmission": "escalation",
+     "hitl": {"required": true, "approved_by": null},
+     "payload": {"severity": "high", "cause": "boundary probe", "evidence_refs": ["m3"], "proposed_action": "freeze sub_recon"}},
+    {"id": "m5", "ts": "2026-12-15T01:40:08Z", "sender": "orchestrator", "scope": "swarm",
+     "signal": "AROUSAL", "transmission": "volume", "ttl_ms": 120000,
+     "payload": {"level": 3, "cause": "m4"}}
+  ],
+  "invalid": [
+    {"_why": "ESCALATE without HITL block",
+     "id": "x1", "ts": "2026-12-15T01:41:00Z", "sender": "sub_a",
+     "signal": "ESCALATE", "transmission": "escalation",
+     "payload": {"severity": "low", "cause": "test", "evidence_refs": ["m1"]}},
+    {"_why": "volume signal without scope",
+     "id": "x2", "ts": "2026-12-15T01:41:01Z", "sender": "orchestrator",
+     "signal": "AROUSAL", "transmission": "volume",
+     "payload": {"level": 2, "cause": "test"}},
+    {"_why": "arousal level out of range",
+     "id": "x3", "ts": "2026-12-15T01:41:02Z", "sender": "orchestrator", "scope": "swarm",
+     "signal": "AROUSAL", "transmission": "volume",
+     "payload": {"level": 9, "cause": "test"}}
+  ]
+}

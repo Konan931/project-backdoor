@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.env
+config/agents.json
+control/STOP
+data/*
+!data/.gitkeep
+out/
+out_llm/
+
+*.jsonl
+*.pem
+*.key
+.env.*
+snapshots/
+STOP
